@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Регистрация · FitFlow{% endblock %}
+{% block content %}
+<section class="wrap interior narrow">
+  <h1>Создать аккаунт</h1>
+  <p class="lead">После регистрации откроются все пять бесплатных курсов.</p>
+  <form method="post" action="{{ url_for('register') }}" class="panel fields" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="full-name">Имя</label>
+    <input id="full-name" type="text" name="full_name" autocomplete="name" minlength="2" maxlength="100"
+           value="{{ values.full_name }}" required {% if errors.full_name %}aria-invalid="true"{% endif %}>
+    {% if errors.full_name %}<small class="field-error" role="alert">{{ errors.full_name }}</small>{% endif %}
+    <label for="reg-email">Электронная почта</label>
+    <input id="reg-email" type="email" name="email" autocomplete="email" maxlength="100"
+           value="{{ values.email }}" required {% if errors.email %}aria-invalid="true"{% endif %}>
+    {% if errors.email %}<small class="field-error" role="alert">{{ errors.email }}</small>{% endif %}
+    <label for="reg-password">Пароль</label>
+    <input id="reg-password" type="password" name="password" autocomplete="new-password" minlength="8" maxlength="128" required>
+    {% if errors.password %}<small class="field-error" role="alert">{{ errors.password }}</small>{% endif %}
+    <label for="reg-confirm">Повтори пароль</label>
+    <input id="reg-confirm" type="password" name="confirm_password" autocomplete="new-password" required>
+    {% if errors.confirm_password %}<small class="field-error" role="alert">{{ errors.confirm_password }}</small>{% endif %}
+    <label class="consent-row" for="pd-consent">
+      <input id="pd-consent" type="checkbox" name="pd_consent" value="yes" required>
+      Согласен(на) на обработку данных для создания локального учебного аккаунта.
+    </label>
+    {% if errors.pd_consent %}<small class="field-error" role="alert">{{ errors.pd_consent }}</small>{% endif %}
+    <button class="button" type="submit">Зарегистрироваться</button>
+  </form>
+  <p class="auth-switch">Уже есть аккаунт? <a href="{{ url_for('login') }}">Войти</a></p>
+</section>
+{% endblock %}

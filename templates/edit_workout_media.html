@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% block title %}Изменить материал · FitFlow{% endblock %}
+{% block content %}<section class="wrap interior narrow"><a class="text-link" href="{{ url_for('workout_media') }}">К материалам</a><h1>Изменить материал</h1>{% include 'messages.html' %}
+<form method="post" enctype="multipart/form-data" class="panel fields"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label for="title">Название</label><input id="title" name="title" value="{{ item.title }}" maxlength="150" required>
+<label for="workout">Тренировка</label><select id="workout" name="workout_id">{% for workout in workouts %}<option value="{{ workout.workout_id }}" {% if item.workout_id==workout.workout_id %}selected{% endif %}>{{ workout.course_title }} · {{ workout.title }}</option>{% endfor %}</select>
+<p class="meta">Загрузи файл только если хочешь заменить существующий.</p><label for="photo">Новая фотография</label><input id="photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp"><label for="video">Новое видео MP4</label><input id="video" name="video" type="file" accept="video/mp4"><button class="button">Сохранить</button></form></section>{% endblock %}

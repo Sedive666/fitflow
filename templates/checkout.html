@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}Оформление подписки · FitFlow{% endblock %}
+{% block content %}
+<section class="wrap interior checkout-wrap">
+  <a class="text-link" href="{{ url_for('plans') }}">К тарифам</a>
+  <h1>Оформление</h1>
+  <div class="panel checkout">
+    <h2>{{ plan.name }}</h2>
+    <p class="price">{{ plan.price | int }} ₽</p>
+    <p>Демонстрация оплаты по QR-коду СБП</p>
+    <img class="qr" src="{{ url_for('static', filename='images/checkout-qr.svg') }}" alt="QR-код со ссылкой на сайт Rockstar Games">
+    <p class="meta">Это демонстрация: QR-код ведёт на сайт Rockstar Games, деньги не списываются.</p>
+    <form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="button" type="submit">Оплачено</button></form>
+  </div>
+</section>
+{% endblock %}

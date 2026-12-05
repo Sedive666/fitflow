@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Видео блога · FitFlow{% endblock %}
+{% block content %}
+<section class="wrap interior">
+  <h1>Видео блога</h1>
+  {% include "messages.html" %}
+  <div class="admin-grid">
+    <section class="panel">
+      <h2>Добавить видео</h2>
+      <form class="fields" method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label for="title">Название</label>
+        <input id="title" name="title" value="{{ values.title }}" maxlength="150" {% if errors.title %}aria-invalid="true" aria-describedby="title-error"{% endif %} required>
+        {% if errors.title %}<span id="title-error" class="field-error" role="alert">{{ errors.title }}</span>{% endif %}
+        <label for="video_url">Ссылка на видео</label>
+        <input id="video_url" name="video_url" type="url" value="{{ values.video_url }}" maxlength="255" {% if errors.video_url %}aria-invalid="true" aria-describedby="url-error"{% endif %} required>
+        {% if errors.video_url %}<span id="url-error" class="field-error" role="alert">{{ errors.video_url }}</span>{% endif %}
+        <label for="duration_seconds">Длительность, сек.</label>
+        <input id="duration_seconds" name="duration_seconds" inputmode="numeric" value="{{ values.duration_seconds }}" aria-describedby="duration-hint{% if errors.duration_seconds %} duration-error{% endif %}" {% if errors.duration_seconds %}aria-invalid="true"{% endif %} required>
+        <small id="duration-hint">От 1 до 60 секунд</small>
+        {% if errors.duration_seconds %}<span id="duration-error" class="field-error" role="alert">{{ errors.duration_seconds }}</span>{% endif %}
+        <button type="submit" class="button">Добавить видео</button>
+      </form>
+    </section>
+    <section class="panel table-panel">
+      <h2>Список видео</h2>
+      <table>
+        <thead><tr><th scope="col">Название</th><th scope="col">Сек.</th><th scope="col">Статус</th></tr></thead>
+        <tbody>{% for video in videos %}
+          <tr><td>{{ video.title }}</td><td>{{ video.duration_seconds }}</td><td>{{ 'Опубликовано' if video.status == 'published' else 'Черновик' }}</td></tr>
+        {% else %}<tr><td colspan="3">Список пуст.</td></tr>{% endfor %}</tbody>
+      </table>
+    </section>
+  </div>
+</section>
+{% endblock %}

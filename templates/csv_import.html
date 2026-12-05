@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}Импорт CSV · FitFlow{% endblock %}
+{% block content %}<section class="wrap interior"><h1>Импорт CSV</h1>{% include 'messages.html' %}
+<p><a class="text-link" href="{{ url_for('import_example',kind=kind) }}">Скачать пример CSV</a></p><section class="panel"><h2>{{ {'exercises':'Упражнения','statements':'Банковская выписка','statistics':'Статистика тренировок'}[kind] }}</h2>
+<p>CSV в UTF-8, разделитель — запятая. Заголовок в первой строке:</p><code>{{ headers|join(',') }}</code>
+<form class="fields" method="post" enctype="multipart/form-data"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="preview"><label for="file">Файл CSV</label><input id="file" name="file" type="file" accept=".csv,text/csv" required><button class="button">Проверить и показать</button></form></section>
+{% if problems %}<section class="panel personal"><h2>Ошибки: {{ problems|length }}</h2><p>Импорт не выполнен. Исправь строки и загрузи файл снова.</p><ul>{% for line,message in problems %}<li>Строка {{ line }}: {{ message }}</li>{% endfor %}</ul></section>{% endif %}
+{% if preview %}<section class="panel personal"><h2>Предпросмотр</h2><p>Строк проверено: {{ count }}. Показаны первые 10.</p><div class="table-panel"><table><thead><tr><th>Строка</th>{% for header in headers %}<th>{{ header }}</th>{% endfor %}</tr></thead><tbody>{% for line,row in rows %}<tr><td>{{ line }}</td>{% for header in headers %}<td>{{ row[header] }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
+<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="confirm"><button class="button">Импортировать {{ count }} строк</button></form></section>{% endif %}
+{% if kind=='statements' %}<section class="panel personal"><h2>Несопоставленные строки</h2>{% for row in unmatched %}<p>{{ row.statement_date }} · {{ row.amount }} ₽ · {{ row.purpose or '' }} · {{ row.match_status }}</p>{% else %}<p>Несопоставленных строк нет.</p>{% endfor %}</section>{% endif %}
+</section>{% endblock %}

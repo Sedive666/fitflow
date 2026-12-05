@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block title %}Токены · FitFlow{% endblock %}
+{% block content %}<section class="wrap interior"><h1>Токены интеграции</h1>{% include 'messages.html' %}
+{% if created_token %}<div class="panel personal"><p>Скопируй токен сейчас: повторно он не показывается.</p><code>{{ created_token }}</code></div>{% endif %}
+<div class="admin-grid"><section class="panel"><h2>Создать токен</h2><form class="fields" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label for="user_id">Блогер</label><select id="user_id" name="user_id" required>{% for blogger in bloggers %}<option value="{{ blogger.user_id }}">{{ blogger.full_name }} · {{ blogger.email }}</option>{% endfor %}</select>
+<label for="days">Срок, дней</label><input id="days" type="number" name="days" min="1" max="365" value="30" required>
+<label><input type="checkbox" name="scope" value="catalog:read"> Чтение каталога</label><label><input type="checkbox" name="scope" value="workout:write"> Материалы тренировок</label><button class="button">Создать</button></form></section>
+<section class="panel"><h2>Токены</h2>{% for token in tokens %}<article class="workout"><strong>{{ token.full_name }}</strong><p class="meta">{{ token.scopes }} · до {{ token.expires_at.strftime('%d.%m.%Y') }} · {{ 'Отозван' if token.is_revoked else 'Активен' }}</p>{% if not token.is_revoked %}<form method="post" action="{{ url_for('admin_revoke_token',token_id=token.token_id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="nav-button">Отозвать</button></form>{% endif %}</article>{% else %}<p>Токенов пока нет.</p>{% endfor %}</section></div></section>{% endblock %}

@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}Резервные копии · FitFlow{% endblock %}
+{% block content %}<section class="wrap interior"><h1>Резервные копии</h1>{% include 'messages.html' %}
+<section class="panel">{% if schedule %}
+{% if schedule.overdue %}<p role="alert">{% if schedule.last_success %}Резервная копия устарела. Необходимо обновить резервную копию.{% else %}Резервных копий пока нет.{% endif %}</p>{% endif %}
+<p>Периодичность: {{ schedule.interval_days }} дн. Автоматическое копирование работает, пока запущен сервис.</p>
+<p>Последняя копия: {{ schedule.last_success_text or 'нет' }}. Следующая: {{ schedule.next_due_text or 'при запуске сервиса' }}.</p>
+<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><label for="interval_days">Период в днях</label><input id="interval_days" type="number" name="interval_days" min="1" max="365" value="{{ schedule.interval_days }}" required><button class="button" name="action" value="schedule">Сохранить</button></form>{% endif %}<p>Восстановление доступно только в отдельную пустую базу <code>fitflow_restore_test</code>.</p>
+<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="button" name="action" value="create">Создать копию</button></form></section>
+<section class="personal"><h2>Сохранённые копии</h2>{% for item in backups %}<article class="panel subscription"><span>{{ item.name }} · {{ item.created_text }} · {{ item.size }} байт · создана</span><form method="post" onsubmit="return confirm('Восстановить в отдельную пустую тестовую базу?')"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="name" value="{{ item.name }}"><button class="nav-button" name="action" value="restore">Проверить восстановление</button></form></article>{% else %}<p>Копий пока нет.</p>{% endfor %}</section></section>{% endblock %}

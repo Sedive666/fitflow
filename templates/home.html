@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <div class="hero-inner">
+    <h1>FIT<span>FLOW</span></h1>
+    <p>Тренировки дома и в зале. Выбери курс под свою цель.</p>
+    <a class="button" href="#courses">Смотреть курсы <span aria-hidden="true">↓</span></a>
+  </div>
+</section>
+<section class="wrap catalog" id="courses">
+  <h2>Курсы</h2>
+  {% if not g.user %}<p class="catalog-hint">Два бесплатных курса можно пройти без регистрации. Ещё пять новых курсов (три бесплатных и два платных) появятся после <a href="{{ url_for('register') }}">регистрации</a> или <a href="{{ url_for('login') }}">входа</a>. Платные программы открываются по действующей подписке.</p>{% endif %}
+  <form class="catalog-filters" method="get" action="{{ url_for('home',_anchor='courses') }}" role="search">
+    <label>Поиск<input id="catalog-search" type="search" name="q" value="{{ filters.q }}" maxlength="100"></label>
+    <label>Уровень<select name="level"><option value="">Все</option>{% for key,label in [('beginner','Начальный'),('intermediate','Средний'),('advanced','Продвинутый')] %}<option value="{{ key }}" {% if filters.level==key %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+    <label>Доступ<select name="access"><option value="">Все</option><option value="free" {% if filters.access=='free' %}selected{% endif %}>Бесплатный</option><option value="premium" {% if filters.access=='premium' %}selected{% endif %}>Платный</option></select></label>
+    <label>Сортировка<select name="sort"><option value="default">По умолчанию</option><option value="title" {% if filters.sort=='title' %}selected{% endif %}>По названию</option><option value="newest" {% if filters.sort=='newest' %}selected{% endif %}>Сначала новые</option></select></label>
+    <button class="button">Найти</button></form>
+  <div class="course-grid">
+    {% for course in courses %}
+      <article class="course-card">
+        <img src="{{ url_for('static', filename='images/' ~ (course.cover_image or course_art.get(course.course_code, 'home.webp'))) }}" alt="" width="768" height="512" loading="lazy">
+        <div class="course-text">
+          <p class="meta">{{ levels.get(course.level, course.level) }} · {{ 'Бесплатно' if course.access_level == 'free' else 'По подписке' }}</p>
+          <h3><a href="{{ url_for('course', course_id=course.course_id) }}">{{ course.title }}</a></h3>
+          <p>{{ course.goal or '' }}</p>
+          {% if course.exercise_names %}
+            <h4 class="exercise-preview-title">Упражнения</h4>
+            <ul class="exercise-preview">
+              {% for name in course.exercise_names %}<li>{{ name }}</li>{% endfor %}
+            </ul>
+          {% endif %}
+          <a class="text-link" href="{{ url_for('course', course_id=course.course_id) }}" aria-label="Подробнее: {{ course.title }}">Подробнее <span aria-hidden="true">↗</span></a>
+        </div>
+      </article>
+    {% else %}<p>Курсы не найдены.</p>{% endfor %}
+  </div>
+  {% if page>1 or more %}<nav class="pagination" aria-label="Страницы каталога">
+    {% if page>1 %}<a class="text-link" href="{{ url_for('home',q=filters.q,level=filters.level,access=filters.access,sort=filters.sort,page=page-1,_anchor='courses') }}">Назад</a>{% endif %}
+    <span>Страница {{ page }}</span>{% if more %}<a class="text-link" href="{{ url_for('home',q=filters.q,level=filters.level,access=filters.access,sort=filters.sort,page=page+1,_anchor='courses') }}">Далее</a>{% endif %}</nav>{% endif %}
+</section>
+{% endblock %}

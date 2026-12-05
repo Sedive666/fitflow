@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Подписка · FitFlow{% endblock %}
+{% block content %}
+<section class="wrap interior subscription-page">
+  <h1>Подписка</h1>
+  {% include "messages.html" %}
+  {% if active %}
+  <section class="panel subscription-current" aria-labelledby="current-plan">
+    <p class="status-label"><span aria-hidden="true"></span> {{ 'Подписка на паузе' if active.is_paused else 'Подписка активна' }}</p>
+    <h2 id="current-plan">{{ active.name }}</h2>
+    <p class="subscription-dates">Подписка уже оформлена и действует с <strong>{{ active.start_date.strftime('%d.%m.%Y') }}</strong> по <strong>{{ active.end_date.strftime('%d.%m.%Y') }}</strong>.</p>
+    {% if active.price > 0 and g.user.role=='user' %}
+    {% if not active.is_paused %}<form method="post" action="{{ url_for('renew_my_subscription') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="nav-button">Продлить подписку</button></form>{% endif %}
+    {% if active.is_paused %}<p>Доступ возобновится {{ active.pause_end.strftime('%d.%m.%Y') }}.</p>{% else %}
+    <form class="fields" method="post" action="{{ url_for('pause_my_subscription') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><label>Пауза с<input type="date" name="pause_start" required></label><label>Возобновить с<input type="date" name="pause_end" required></label><button class="nav-button">Приостановить</button></form>{% endif %}
+    <form class="fields" method="post" action="{{ url_for('refund_my_subscription') }}" onsubmit="return confirm('Оформить демонстрационный возврат и закрыть подписку?')"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><label>Причина возврата<input name="reason" maxlength="200" required></label><button class="nav-button">Оформить возврат</button></form>{% endif %}
+  </section>
+  {% endif %}
+  {% if plans %}
+  <section class="plan-options">
+    {% if active %}<h2>Улучшить подписку</h2><p class="lead">Выбери доступ на 30 или 90 дней. После подтверждения новый тариф заменит бесплатный период.</p>
+    {% else %}<p class="lead">Оформи подписку для доступа к платным курсам.</p>{% endif %}
+    <div class="course-grid{% if active %} upgrade-grid{% endif %}">
+      {% for plan in plans %}
+      <article class="panel tariff">
+        <h2>{{ plan.name }}</h2>
+        <p class="price">{{ plan.price | int if plan.price == plan.price | int else plan.price }} ₽</p>
+        <p>{{ plan.duration_days }} дн.</p>
+        {% if g.user %}
+        <form method="post" action="{{ url_for('subscribe', plan_id=plan.plan_id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="button">{{ 'Улучшить' if active else 'Оформить' }}</button>
+        </form>
+        {% else %}<a class="button" href="{{ url_for('login', continue_to='plans') }}">Войти для оформления</a>{% endif %}
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+</section>
+{% endblock %}

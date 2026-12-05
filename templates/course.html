@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}{{ course.title }} · FitFlow<script src="{{ url_for('static',filename='exercise_timer.js') }}" defer></script>{% endblock %}
+{% block content %}
+<section class="wrap interior">
+  <a class="text-link" href="{{ url_for('home', _anchor='courses') }}">← К курсам</a>
+  <div class="detail">
+    <div>
+      <p class="meta">{{ levels.get(course.level, course.level) }} · {{ 'Бесплатно' if course.access_level == 'free' else 'По подписке' }}</p>
+      <h1>{{ course.title }}</h1>
+      {% if course.goal %}<p>{{ course.goal }}</p>{% endif %}
+      {% if course.description %}<p class="lead">{{ course.description }}</p>{% endif %}
+      {% if course.access_level == 'premium' %}<a class="button" href="{{ url_for('plans') }}">Посмотреть тарифы</a>{% endif %}
+    </div>
+    <img src="{{ url_for('static', filename='images/' ~ (course.cover_image or course_art.get(course.course_code, 'home.webp'))) }}" alt="" width="768" height="512">
+  </div>
+  <section class="course-program">
+    <h2>Программа</h2>
+    {% include "messages.html" %}
+    {% if g.user and g.user.role == 'user' and entitled %}<p><a class="text-link" href="{{ url_for('final_test', course_id=course.course_id) }}">Итоговый тест</a></p>{% endif %}
+    {% if not entitled %}
+      <div class="panel"><p>Программа доступна по платной подписке.</p><a class="button" href="{{ url_for('plans') }}">Посмотреть тарифы</a></div>
+    {% else %}
+    <form method="get" class="fields"><label>Минимальный рейтинг <select name="rating_min"><option value="">Любой</option>{% for score in range(1,6) %}<option value="{{ score }}" {% if rating_min==score|string %}selected{% endif %}>{{ score }}</option>{% endfor %}</select></label><label>Сортировка <select name="rating_sort"><option value="">По программе</option><option value="rating" {% if rating_sort=='rating' %}selected{% endif %}>По рейтингу</option></select></label><button class="nav-button">Показать</button></form>
+    {% for workout in workouts %}
+      <article class="panel workout">
+        <h3>{% if workout.day_number %}День {{ workout.day_number }} · {% endif %}{{ workout.title }}</h3><p>{% if workout.rating %}Рейтинг: {{ '%.1f'|format(workout.rating.average) }} / 5 · оценок: {{ workout.rating.count }}{% else %}Нет оценок{% endif %}</p>
+{% if workout.can_rate and g.user and g.user.role=='user' %}<form method="post" action="{{ url_for('rate_workout',workout_id=workout.workout_id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><label>Оценка тренировки <select name="score">{% for score in range(1,6) %}<option value="{{ score }}" {% if workout.rating and workout.rating.mine==score %}selected{% endif %}>{{ score }}</option>{% endfor %}</select></label><button class="nav-button">Сохранить оценку</button></form>{% endif %}
+        {% if g.user and g.user.role == 'user' %}
+          {% if workout.workout_id in session.get('started_workouts', []) %}
+          <form method="post" action="{{ url_for('finish_workout', workout_id=workout.workout_id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><label>Самочувствие <select name="wellbeing" required><option value="">Выберите оценку</option><option value="1">1 — очень плохое</option><option value="2">2 — плохое</option><option value="3">3 — нормальное</option><option value="4">4 — хорошее</option><option value="5">5 — отличное</option></select></label><label>Комментарий <input name="comment" maxlength="1000"></label><button class="button" type="submit">Завершить тренировку</button></form>
+          {% else %}
+          <form method="post" action="{{ url_for('start_workout', workout_id=workout.workout_id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="button" type="submit">Начать тренировку</button></form>
+          {% endif %}
+        {% endif %}
+        <ul class="exercise-list">
+          {% for exercise in workout.exercises %}
+            <li>
+              <div class="exercise-copy">
+              <strong>{{ exercise.name }}</strong>
+              {% if g.user and g.user.role=='user' and workout.workout_id in session.get('started_workouts',[]) and exercise.exercise_id %}
+                {% if exercise.result and not exercise.result.finished_at %}<p>Время: <span data-exercise-start="{{ exercise.result.started_at.isoformat() }}">00:00</span></p>
+                <form method="post" action="{{ url_for('exercise_timer',workout_id=workout.workout_id,exercise_id=exercise.exercise_id,action='finish') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><label>Подходы <input type="number" name="sets" min="1" max="10000" required value="{{ exercise.sets }}"></label><label>Повторения <input type="number" name="reps" min="1" max="10000" required value="{{ exercise.reps }}"></label><label>Вес, кг <input type="number" name="weight" min="0" max="10000" step="0.01"></label><button class="nav-button">Завершить упражнение</button></form>
+                {% else %}{% if exercise.result %}<p>Последний результат: {{ exercise.result.actual_sets }} × {{ exercise.result.actual_reps }}{% if exercise.result.weight_kg is not none %} · {{ exercise.result.weight_kg }} кг{% endif %}</p>{% endif %}<form method="post" action="{{ url_for('exercise_timer',workout_id=workout.workout_id,exercise_id=exercise.exercise_id,action='start') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="nav-button">Начать упражнение</button></form>{% endif %}
+              {% endif %}
+              <span class="exercise-prescription">{{ exercise.sets }} × {{ exercise.reps }}{{ ' сек.' if exercise.name == 'Планка' else '' }}{% if exercise.rest_seconds is not none %} · отдых {{ exercise.rest_seconds }} сек.{% endif %}</span>
+              {% if exercise.technique %}<p>{{ exercise.technique }}</p>{% endif %}
+              {% if exercise.equipment %}<small>Инвентарь — {{ exercise.equipment }}</small>{% endif %}{% if exercise.equipment_id %}<details><summary>О тренажёре</summary><p>{{ exercise.equipment_purpose }}</p><p>Мышцы: {{ exercise.equipment_muscles }}</p>{% if exercise.max_load %}<p>Максимальная нагрузка: {{ exercise.max_load }} {{ exercise.load_unit }}</p>{% endif %}<p>{{ exercise.equipment_instructions }}</p>{% if exercise.equipment_photo %}<img class="workout-photo" src="{{ url_for('equipment_photo',equipment_id=exercise.equipment_id) }}" alt="{{ exercise.equipment }}">{% endif %}</details>{% endif %}
+              </div>
+              {% set clip = exercise_videos.get(exercise.name) %}
+              {% if g.user and g.user.role == 'user' and workout.workout_id not in session.get('started_workouts', []) %}
+                <p class="meta">Начни тренировку, чтобы открыть видео.</p>
+              {% elif clip %}
+                <div class="exercise-video">
+                  {% if clip[0] == 'local' %}
+                    <video controls preload="none" playsinline loop aria-label="Видео: {{ exercise.name }}">
+                      <source src="{{ url_for('exercise_clip', course_id=course.course_id, filename=clip[1]) }}" type="video/mp4">
+                      Браузер не поддерживает видео.
+                    </video>
+                  {% else %}
+                    <div class="video-placeholder" data-youtube="{{ clip[1] }}" data-start="{{ clip[2] if clip|length > 2 else 0 }}" data-title="{{ exercise.name }}">
+                      <button class="video-play" type="button" aria-label="Смотреть видео: {{ exercise.name }}"><span aria-hidden="true">▶</span> Смотреть видео</button>
+                    </div>
+                    <a class="video-source" href="https://www.youtube.com/watch?v={{ clip[1] }}{% if clip|length > 2 %}&amp;t={{ clip[2] }}s{% endif %}" target="_blank" rel="noopener noreferrer">Открыть на YouTube</a>
+                  {% endif %}
+                </div>
+              {% else %}
+                <p class="meta">Видео для этого упражнения пока не добавлено.</p>
+              {% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+        {% if workout.materials and (not g.user or g.user.role != 'user' or workout.workout_id in session.get('started_workouts', [])) %}
+        <section class="workout-materials"><h4>Материалы к тренировке</h4>
+        {% for item in workout.materials %}<article><h5>{{ item.title }}</h5>
+          {% if item.cover_image %}<img class="workout-photo" src="{{ url_for('workout_media_file',media_id=item.video_id,kind='photo') }}" alt="{{ item.title }}" loading="lazy">{% endif %}
+          {% if item.video_url %}<video class="workout-attachment" controls preload="none" playsinline><source src="{{ url_for('workout_media_file',media_id=item.video_id,kind='video') }}" type="video/mp4"></video>{% endif %}
+        </article>{% endfor %}</section>{% endif %}
+      </article>
+    {% else %}
+      <p class="lead">Программа курса пока не опубликована.</p>
+    {% endfor %}
+    {% endif %}
+  </section>
+</section>
+<script src="{{ url_for('static', filename='exercise-videos.js') }}" defer></script>
+{% endblock %}

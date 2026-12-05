@@ -1,0 +1,149 @@
+openapi: 3.0.3
+info:
+  title: FitFlow API
+  version: 1.0.0
+  description: >-
+    Локальный API FitFlow. Доступны сессия сайта с CSRF и токен блогера.
+    Платежи демонстрационные. Материалы прикрепляются к тренировкам; отдельной ленты нет.
+servers:
+  - url: http://127.0.0.1:5000/api/v1
+components:
+  securitySchemes:
+    session:
+      type: apiKey
+      in: cookie
+      name: session
+    csrf:
+      type: apiKey
+      in: header
+      name: X-CSRF-Token
+    bearer:
+      type: http
+      scheme: bearer
+  responses:
+    Unauthorized:
+      description: Требуется вход или действующий токен
+    Forbidden:
+      description: Нет прав, подписки или исчерпан лимит
+    NotFound:
+      description: Объект не найден
+    Conflict:
+      description: Конфликт подписки
+    Invalid:
+      description: Некорректные данные
+    RateLimit:
+      description: Превышен лимит запросов
+paths:
+  /courses:
+    get:
+      summary: Каталог опубликованных курсов; гостю доступны только три исходных
+      responses:
+        '200': {description: Список курсов}
+        '429': {$ref: '#/components/responses/RateLimit'}
+  /me/courses/{id}/access:
+    get:
+      summary: Проверить доступ к курсу
+      security: [{session: []}]
+      parameters: [{name: id, in: path, required: true, schema: {type: integer}}]
+      responses:
+        '200': {description: Доступ есть}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /me/workouts/{id}/progress:
+    post:
+      summary: Завершить тренировку текущего пользователя
+      security: [{session: [], csrf: []}]
+      parameters: [{name: id, in: path, required: true, schema: {type: integer}}]
+      responses:
+        '200': {description: Выполнение записано}
+        '400': {description: Неверный CSRF-токен}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /me/subscription:
+    get:
+      summary: Последняя подписка текущего пользователя
+      security: [{session: []}]
+      responses:
+        '200': {description: Подписка или null}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+  /subscriptions:
+    post:
+      summary: Оформить демонстрационную подписку
+      security: [{session: [], csrf: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [plan_id]
+              properties: {plan_id: {type: integer, example: 2}}
+      responses:
+        '201': {description: Подписка создана}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/Invalid'}
+  /certificates/{number}:
+    get:
+      summary: Публичная проверка сертификата
+      parameters: [{name: number, in: path, required: true, schema: {type: string}}]
+      responses:
+        '200': {description: Результат проверки}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /workout-media:
+    post:
+      summary: Добавить материал к тренировке; роль блогера
+      security: [{session: [], csrf: []}, {bearer: []}]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [title, workout_id]
+              properties:
+                title: {type: string}
+                workout_id: {type: integer}
+                photo: {type: string, format: binary}
+                video: {type: string, format: binary}
+      responses:
+        '201': {description: Материал добавлен}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '422': {$ref: '#/components/responses/Invalid'}
+  /workout-media/{id}:
+    put:
+      summary: Изменить свой материал
+      security: [{session: [], csrf: []}, {bearer: []}]
+      parameters: [{name: id, in: path, required: true, schema: {type: integer}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title, workout_id]
+              properties: {title: {type: string}, workout_id: {type: integer}}
+          multipart/form-data:
+            schema:
+              type: object
+              required: [title, workout_id]
+              properties: {title: {type: string}, workout_id: {type: integer}, photo: {type: string, format: binary}, video: {type: string, format: binary}}
+      responses:
+        '200': {description: Материал изменён}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '422': {$ref: '#/components/responses/Invalid'}
+    delete:
+      summary: Удалить свой материал
+      security: [{session: [], csrf: []}, {bearer: []}]
+      parameters: [{name: id, in: path, required: true, schema: {type: integer}}]
+      responses:
+        '204': {description: Удалено}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}

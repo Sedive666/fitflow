@@ -1,0 +1,5 @@
+{% extends 'base.html' %}
+{% block title %}Мои сертификаты · FitFlow{% endblock %}
+{% block content %}<section class="wrap interior"><h1>Мои сертификаты</h1>{% include 'messages.html' %}
+{% for record in records %}<article class="panel subscription"><strong>{{ record.title }}</strong><span>{{ record.number }}</span><span>{{ record.issued_at.strftime('%d.%m.%Y') }}</span><span>{{ 'Выдан' if record.status == 'issued' else 'Аннулирован' }}</span></article>
+{% else %}<p>Сертификатов пока нет.</p>{% endfor %}<p><a class="text-link" href="{{ url_for('verify_certificate') }}">Проверить сертификат</a></p></section>{% endblock %}

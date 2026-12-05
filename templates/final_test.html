@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% block title %}Итоговый тест · FitFlow{% endblock %}
+{% block content %}<section class="wrap interior narrow"><h1>Итоговый тест</h1><p>{{ course.title }}</p>{% include 'messages.html' %}
+<form class="panel fields" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+{% for question,choices in questions %}{% set index=loop.index0 %}<fieldset><legend>{{ question }}</legend>
+{% for choice in choices %}<label><input type="radio" name="q{{ index }}" value="{{ loop.index0 }}" required> {{ choice }}</label>{% endfor %}</fieldset>{% endfor %}
+<button class="button" type="submit">Отправить ответы</button></form></section>{% endblock %}

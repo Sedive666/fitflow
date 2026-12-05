@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}FitFlow{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="{{ 'theme-light' if g.user and g.user.theme == 'light' else '' }}">
+<header class="header">
+  <a class="brand" href="{{ url_for('home') }}" aria-label="FitFlow — главная">FIT<span>FLOW</span></a>
+  <nav aria-label="Основное меню">
+    <a href="{{ url_for('home', _anchor='courses') }}">Курсы</a>
+    <a href="{{ url_for('plans') }}">Подписка</a>
+    <a href="{{ url_for('verify_certificate') }}">Сертификаты</a>
+    {% if g.user %}
+      <a href="{{ url_for('profile') }}">Профиль</a>
+      {% if g.user.role == 'trainer' %}<a data-shortcut-trainer href="{{ url_for('trainer_home') }}">Кабинет тренера</a>{% endif %}
+      {% if g.user.role == 'analyst' %}<a href="{{ url_for('analytics') }}">Аналитика</a>{% endif %}
+      {% if g.user.role in ('blogger','ai_blogger') %}<a href="{{ url_for('workout_media') }}">Материалы тренировок</a>{% endif %}
+      {% if g.user.role == 'admin' %}<a href="{{ url_for('admin_home') }}">Админка</a>{% endif %}
+      {% if g.user.role == 'admin' %}<a href="{{ url_for('admin_tokens') }}">Токены</a>{% endif %}
+      {% if g.user.role == 'admin' %}<a href="{{ url_for('admin_backups') }}">Резервные копии</a>{% endif %}
+      {% if g.user.role == 'trainer' %}<a data-shortcut-import href="{{ url_for('csv_import',kind='exercises') }}">Импорт</a>{% elif g.user.role == 'analyst' %}<a data-shortcut-import href="{{ url_for('csv_import',kind='statements') }}">Импорт</a>{% endif %}
+      <form method="post" action="{{ url_for('logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="nav-button" type="submit">Выйти</button>
+      </form>
+    {% else %}
+      <a href="{{ url_for('register') }}">Регистрация</a>
+      <a class="nav-button" href="{{ url_for('login') }}">Войти</a>
+    {% endif %}
+  </nav>
+</header>
+<main id="main">
+  {% block content %}{% endblock %}
+</main>
+<footer class="footer"><span class="brand">FIT<span>FLOW</span></span><span>Каталог тренировок</span></footer>
+<dialog id="shortcuts-help"><h2>Горячие клавиши</h2><p>Ctrl+K или / — поиск · ? — эта справка · Ctrl+N — новый курс для тренера · Ctrl+P — печать · S — подписка · U — импорт.</p><form method="dialog"><button class="button">Закрыть</button></form></dialog>
+<script src="{{ url_for('static', filename='hotkeys.js') }}" defer></script>
+{% if g.user %}<meta name="activity-csrf" content="{{ csrf_token() }}"><script src="{{ url_for('static', filename='activity.js') }}" defer></script>{% endif %}
+</body>
+</html>

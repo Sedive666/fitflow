@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Вход · FitFlow{% endblock %}
+{% block content %}
+<section class="wrap interior narrow">
+  <h1>Вход</h1>
+  <form class="panel fields" method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="continue_to" value="{{ request.args.get('continue_to', request.form.get('continue_to', '')) }}">
+    <input type="hidden" name="next_course" value="{{ request.args.get('next_course', request.form.get('next_course', '')) }}">
+    {% if error %}<p role="alert" class="message error">{{ error }}</p>{% endif %}
+    <label for="email">Электронная почта</label>
+    <input id="email" name="email" type="email" autocomplete="username" value="{{ email }}" required>
+    <label for="password">Пароль</label>
+    <input id="password" name="password" type="password" autocomplete="current-password" required>
+    <button class="button" type="submit">Войти</button>
+  </form>
+<p class="auth-switch">Нет аккаунта? <a class="text-link" href="{{ url_for('register') }}">Зарегистрироваться</a></p>
+</section>
+{% endblock %}

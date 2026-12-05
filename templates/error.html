@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}{{ code }} · FitFlow{% endblock %}
+{% block content %}
+<section class="wrap interior narrow">
+  <h1>{{ code }}</h1>
+  <p>{{ message }}</p>
+  <a class="text-link" href="{{ url_for('home') }}">На главную →</a>
+</section>
+{% endblock %}

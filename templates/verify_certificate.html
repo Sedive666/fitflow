@@ -1,0 +1,5 @@
+{% extends 'base.html' %}
+{% block title %}Проверка сертификата · FitFlow{% endblock %}
+{% block content %}<section class="wrap interior narrow"><h1>Проверка сертификата</h1>
+<form class="panel fields" method="get"><label for="number">Номер сертификата</label><input id="number" name="number" maxlength="30" value="{{ number }}" required><button class="button">Проверить</button></form>
+{% if number %}<div class="panel personal">{% if result %}<h2>{{ 'Сертификат действителен' if result.valid else 'Сертификат аннулирован' }}</h2><p>{{ result.owner_name }} · {{ result.course_title }}</p><p>{{ result.issued_at.strftime('%d.%m.%Y') }}</p>{% else %}<p>Сертификат не найден.</p>{% endif %}</div>{% endif %}</section>{% endblock %}

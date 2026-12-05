@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}Аналитика · FitFlow{% endblock %}
+{% block content %}<section class="wrap interior"><h1>Аналитика</h1>
+<p><a class="text-link" href="{{ url_for('export_csv',kind='statistics') }}">Экспорт статистики тренировок CSV</a> · <a class="text-link" href="{{ url_for('csv_import',kind='statistics') }}">Импорт статистики CSV</a></p><form class="panel fields" method="get"><label for="start">С даты</label><input id="start" name="start" type="date" value="{{ start }}"><label for="end">По дату</label><input id="end" name="end" type="date" value="{{ end }}"><button class="button">Показать</button></form>
+<section class="panel personal"><h2>Выручка за период</h2><img class="workout-photo" src="{{ url_for('analytics_png',start=start,end=end) }}" alt="Столбчатый график выручки">
+<p><a class="text-link" href="{{ url_for('analytics_csv',start=start,end=end) }}">Скачать CSV</a> · <a class="text-link" href="{{ url_for('analytics_png',start=start,end=end) }}" download>Скачать PNG</a></p>
+<img class="workout-photo" src="{{ url_for('analytics_figure',kind='line',start=start,end=end) }}" alt="Линейный график выручки"><a class="text-link" href="{{ url_for('analytics_figure',kind='line',start=start,end=end) }}" download>Скачать линейный график</a>
+<div class="table-panel"><table><tr><th>Дата</th><th>Подписки</th></tr>{% for row in revenue %}<tr><td>{{ row.day.strftime('%d.%m.%Y') }}</td><td>{{ row.subscriptions }} ₽</td></tr>{% else %}<tr><td colspan="2">Платежей за период нет.</td></tr>{% endfor %}</table></div></section>
+<section class="panel personal"><h2>Популярность курсов и тренеров</h2>{% for item in popular %}<p>{{ item.title }} · {{ item.trainer }} · {{ 'Премиум' if item.access_level=='premium' else 'Бесплатный' }} — завершений: {{ item.completed }}</p>{% endfor %}
+<p>Завершений премиум-тренировок: {{ engagement.premium }} из {{ engagement.total }}.</p></section>
+<section class="panel personal"><h2>Вовлечённость и конверсия</h2><p>Активных клиентов за период: {{ engagement.active_users }} из {{ engagement.users }}; завершений: {{ engagement.completions }}.</p>
+<p>Исчерпали бесплатный лимит: {{ conversion.exhausted }}; затем оформили платную подписку: {{ conversion.converted }}{% if conversion.exhausted %} ({{ '%.1f'|format(100*conversion.converted/conversion.exhausted) }}%){% endif %}.</p>
+<p>Среднее число бесплатных тренировок до покупки: {{ '%.1f'|format(engagement.before_purchase) if engagement.before_purchase is not none else '—' }}.</p></section>
+</section>{% endblock %}

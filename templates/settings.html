@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}Настройки · FitFlow{% endblock %}
+{% block content %}<section class="wrap interior narrow"><h1>Настройки</h1>{% include 'messages.html' %}
+<form class="panel fields" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+{% for name,label,options in [
+ ('theme','Тема',[('dark','Тёмная'),('light','Светлая')]),
+ ('language','Язык',[('ru','Русский'),('en','English')]),
+ ('date_format','Формат даты',[('DD.MM.YYYY','ДД.ММ.ГГГГ'),('YYYY-MM-DD','ГГГГ-ММ-ДД')]),
+ ('currency','Валюта',[('RUB','RUB'),('USD','USD'),('EUR','EUR')]),
+ ('decimal_sep','Разделитель дробной части',[(',',','),('.', '.')]),
+ ('units','Единицы веса',[('kg','Килограммы'),('lb','Фунты')]),
+ ('default_level','Фильтр уровня по умолчанию',[('','Все'),('beginner','Начальный'),('intermediate','Средний'),('advanced','Продвинутый')]) ] %}
+<label for="{{ name }}">{{ label }}</label><select id="{{ name }}" name="{{ name }}">{% for key,text in options %}<option value="{{ key }}" {% if (filters.get('level','') if name=='default_level' else settings[name]) == key %}selected{% endif %}>{{ text }}</option>{% endfor %}</select>{% endfor %}
+<label for="page_size">Записей на странице</label><input id="page_size" name="page_size" type="number" min="10" max="200" value="{{ settings.page_size }}" required>
+<label for="default_search">Поиск курсов по умолчанию</label><input id="default_search" name="default_search" maxlength="100" value="{{ filters.get('q','') }}">
+<p class="meta">Настройки языка, валюты и единиц сохранены в профиле. Цены на сайте указаны в рублях.</p>
+<button class="button">Сохранить</button></form></section>{% endblock %}

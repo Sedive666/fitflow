@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}Администрирование · FitFlow{% endblock %}
+{% block content %}<section class="wrap interior"><h1>Администрирование</h1><p><a class="text-link" href="{{ url_for('export_csv',kind='users') }}">Экспорт пользователей CSV</a></p><div class="course-grid">
+{% for key,config in tables.items() %}<article class="panel"><h2>{{ config[2] }}</h2><a class="text-link" href="{{ url_for('admin_manage',entity=key) }}">Открыть</a></article>{% endfor %}
+<article class="panel"><h2>Материалы тренировок</h2><a class="text-link" href="{{ url_for('admin_videos') }}">Открыть</a></article>
+<article class="panel"><h2>Токены</h2><a class="text-link" href="{{ url_for('admin_tokens') }}">Открыть</a></article>
+<article class="panel"><h2>Статистика пользователей</h2><a class="text-link" href="{{ url_for('admin_user_stats') }}">Открыть</a></article>
+<article class="panel"><h2>Журнал аудита</h2><a class="text-link" href="{{ url_for('admin_audit') }}">Открыть</a></article>
+<article class="panel"><h2>Состояние БД и аудит</h2><a class="text-link" href="{{ url_for('admin_system') }}">Открыть</a></article>
+<article class="panel"><h2>Резервные копии</h2><a class="text-link" href="{{ url_for('admin_backups') }}">Открыть</a></article></div></section>{% endblock %}

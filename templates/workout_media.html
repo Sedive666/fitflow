@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}Материалы тренировок · FitFlow{% endblock %}
+{% block content %}<section class="wrap interior"><h1>Материалы тренировок</h1>{% include 'messages.html' %}
+<div class="admin-grid"><section class="panel"><h2>Добавить материал</h2>
+<form method="post" enctype="multipart/form-data" class="fields"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label for="workout_id">Тренировка</label><select id="workout_id" name="workout_id" required>{% for workout in workouts %}<option value="{{ workout.workout_id }}">{{ workout.course_title }} · День {{ workout.day_number }} · {{ workout.title }}</option>{% endfor %}</select>
+<label for="title">Название материала</label><input id="title" name="title" maxlength="150" required>
+<label for="photo">Фотография (JPEG, PNG или WebP)</label><input id="photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp">
+<label for="video">Видео (MP4)</label><input id="video" name="video" type="file" accept="video/mp4">
+<p class="meta">Выбери фото, видео или оба файла. Размер всех файлов вместе — до 50 МБ.</p>
+<button class="button" type="submit">Добавить к тренировке</button></form></section>
+<section class="panel"><h2>Мои материалы</h2>{% for item in materials %}<article class="workout"><strong>{{ item.title }}</strong><p class="meta">{{ item.course_title }} · {{ item.workout_title }}</p><a class="text-link" href="{{ url_for('edit_workout_media',media_id=item.video_id) }}">Изменить</a><form method="post" action="{{ url_for('delete_workout_media',media_id=item.video_id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="nav-button" type="submit">Удалить</button></form></article>{% else %}<p>Пока нет материалов.</p>{% endfor %}</section></div></section>{% endblock %}

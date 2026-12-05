@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}Профиль · FitFlow{% endblock %}
+{% block content %}
+<section class="wrap interior profile-wrap">
+  <h1>Мой профиль</h1>
+  {% include 'messages.html' %}
+  <p><a class="text-link" href="{{ url_for('settings') }}">Настройки интерфейса</a></p>
+  <div class="profile-grid">
+    <form class="panel fields" method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <h2>Личные данные</h2>
+      <label for="full_name">ФИО</label><input id="full_name" name="full_name" value="{{ person.full_name }}" maxlength="100" required>
+      <label for="birth_date">Дата рождения{% if age is not none %} · {{ age }} лет{% endif %}</label><input id="birth_date" name="birth_date" type="date" value="{{ person.birth_date or '' }}">
+      <label for="phone">Телефон</label><input id="phone" name="phone" type="tel" maxlength="30" value="{{ person.phone or '' }}">
+      <label for="email">Почта</label><input id="email" name="email" type="email" maxlength="100" value="{{ person.email }}" required>
+      <h2>Безопасность</h2><p class="meta">Для смены почты или пароля введи текущий пароль. Новый пароль заполни только при его смене.</p>
+      <label for="current_password">Текущий пароль</label><input id="current_password" name="current_password" type="password" autocomplete="current-password">
+      <label for="new_password">Новый пароль</label><input id="new_password" name="new_password" type="password" autocomplete="new-password" minlength="8">
+      <button class="button" type="submit">Сохранить</button>
+    </form>
+    <aside class="panel profile-plan"><h2>Моя подписка</h2>
+      {% if subscription %}<p class="price">{{ subscription.name }}</p><p>Действует до {{ subscription.end_date.strftime('%d.%m.%Y') }}</p>
+      {% else %}<p>Активной подписки пока нет.</p>{% endif %}
+      <a class="button" href="{{ url_for('plans') }}">{{ 'Моя подписка' if subscription else 'Выбрать тариф' }}</a>
+      <p><a class="text-link" href="{{ url_for('certificates') }}">Мои сертификаты</a></p>{% if g.user.role=='user' %}<p><a class="text-link" href="{{ url_for('workout_history') }}">История тренировок</a></p>{% endif %}
+    </aside>
+  </div>
+</section>
+{% endblock %}

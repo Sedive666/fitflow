@@ -1,0 +1,1 @@
+function updateTimers(){document.querySelectorAll('[data-exercise-start]').forEach((el)=>{const n=Math.max(0,Math.floor((Date.now()-Date.parse(el.dataset.exerciseStart))/1000));el.textContent=String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');});} updateTimers();setInterval(updateTimers,1000);
