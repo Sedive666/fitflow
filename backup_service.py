@@ -44,6 +44,27 @@ def create_backup_app(config=None):
             raise RuntimeError('Каталог резервных копий не должен быть публичным.')
     folder.mkdir(parents=True,exist_ok=True)
 
+    bucket_name = os.environ.get('FITFLOW_BUCKET_NAME', '')
+    bucket = None
+    if bucket_name:
+        import boto3
+        bucket = boto3.client('s3', endpoint_url=os.environ['FITFLOW_BUCKET_ENDPOINT'],
+            aws_access_key_id=os.environ['FITFLOW_BUCKET_ACCESS_KEY'],
+            aws_secret_access_key=os.environ['FITFLOW_BUCKET_SECRET_KEY'],
+            region_name=os.environ.get('FITFLOW_BUCKET_REGION', 'auto'))
+        paginator = bucket.get_paginator('list_objects_v2')
+        for page in paginator.paginate(Bucket=bucket_name, Prefix='fitflow-backups/'):
+            for item in page.get('Contents', []):
+                name = item['Key'].removeprefix('fitflow-backups/')
+                if name == 'schedule.json' or BACKUP_NAME.fullmatch(name):
+                    bucket.download_file(bucket_name, item['Key'], str(folder / name))
+                    os.utime(folder / name, (item['LastModified'].timestamp(), item['LastModified'].timestamp()))
+
+    def upload(path):
+        if bucket:
+            bucket.upload_file(str(path), bucket_name, 'fitflow-backups/' + path.name)
+
+
     def binary(name):
         configured=app.config['PG_BIN']
         path=Path(configured)/(name+'.exe' if os.name=='nt' else name) if configured else None
@@ -87,11 +108,18 @@ def create_backup_app(config=None):
             execute([binary('pg_dump'),'--format=custom','--no-owner','--no-privileges','--file',str(temporary)],environment())
             execute([binary('pg_restore'),'--list',str(temporary)],environment())
             temporary.replace(folder/name)
+            try:
+                upload(folder/name)
+            except Exception:
+                (folder/name).unlink(missing_ok=True)
+                raise RuntimeError('Не удалось сохранить копию в хранилище.')
         finally:
             temporary.unlink(missing_ok=True)
         for item in folder.iterdir():
             if item.name != name and BACKUP_NAME.fullmatch(item.name) and not item.is_symlink() and item.is_file():
                 if time.time()-item.stat().st_mtime > 30*24*3600:
+                    if bucket:
+                        bucket.delete_object(Bucket=bucket_name, Key='fitflow-backups/' + item.name)
                     item.unlink()
         if not has_request_context():
             try:
@@ -132,6 +160,7 @@ def create_backup_app(config=None):
             try:
                 temporary.write_text(json.dumps({'interval_days': value}), encoding='utf-8')
                 temporary.replace(schedule_file)
+                upload(schedule_file)
             finally:
                 temporary.unlink(missing_ok=True)
         return jsonify(schedule_status())
@@ -225,4 +254,5 @@ if __name__ == '__main__':
         print(service.create_copy())
     else:
         service.start_scheduler()
-        service.run(host='127.0.0.1',port=5051)
+        service.run(host='0.0.0.0' if os.environ.get('RAILWAY_ENVIRONMENT') else '127.0.0.1',port=int(os.environ.get('PORT','5051')))
+
