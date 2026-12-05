@@ -597,7 +597,7 @@ def create_app(config=None):
         else:
             def call(path,method='GET',data=None):
                 payload=json.dumps(data).encode('utf-8') if data is not None else None
-                req=urllib.request.Request('http://127.0.0.1:5051'+path,data=payload,method=method,
+                req=urllib.request.Request(os.environ.get('FITFLOW_BACKUP_URL','http://127.0.0.1:5051').rstrip('/')+path,data=payload,method=method,
                     headers={'Authorization':'Bearer '+token,'Content-Type':'application/json'})
                 with urllib.request.urlopen(req,timeout=300 if method=='POST' else 3) as response:
                     return json.load(response)
@@ -2150,3 +2150,4 @@ if __name__ == "__main__":
     except (OperationalError, errors.InsufficientPrivilege, RuntimeError) as error:
         raise SystemExit(f"Подключение PostgreSQL: {str(error).splitlines()[0]}") from None
     create_app().run(host="0.0.0.0" if os.environ.get("RAILWAY_ENVIRONMENT") else "127.0.0.1", port=int(os.environ.get("PORT", "5000")))
+
