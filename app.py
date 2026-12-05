@@ -1,6 +1,7 @@
 """Веб-интерфейс FitFlow для локальной демонстрации."""
 
 import os
+import sys
 import re
 import secrets
 import csv
@@ -22,6 +23,7 @@ from uuid import uuid4
 from flask import Flask, abort, flash, g, jsonify, make_response, redirect, render_template, request, send_file, send_from_directory, session, url_for
 from psycopg import errors, OperationalError, Error as DatabaseError
 from psycopg import sql
+from psycopg.conninfo import conninfo_to_dict
 from psycopg.types.json import Jsonb
 from workout_media import ROOT as WORKOUT_MEDIA_ROOT, store_photo, store_video
 from csv_imports import HEADERS as IMPORT_HEADERS, ROLES as IMPORT_ROLES, MAX_BYTES as IMPORT_MAX_BYTES, parse_csv, money
@@ -2139,7 +2141,7 @@ if __name__ == "__main__":
     from database import load_local_db_password
     load_local_db_password()
     # Пароль PostgreSQL не сохраняется в файлах проекта.
-    if not os.environ.get("PGPASSWORD") and "password=" not in database_url():
+    if not os.environ.get("PGPASSWORD") and not conninfo_to_dict(database_url()).get("password") and sys.stdin.isatty():
         os.environ["PGPASSWORD"] = getpass("Пароль PostgreSQL: ")
     try:
         with connect(database_url()):
@@ -2147,4 +2149,4 @@ if __name__ == "__main__":
         initialize(database_url())
     except (OperationalError, errors.InsufficientPrivilege, RuntimeError) as error:
         raise SystemExit(f"Подключение PostgreSQL: {str(error).splitlines()[0]}") from None
-    create_app().run(host="127.0.0.1", port=5000)
+    create_app().run(host="0.0.0.0" if os.environ.get("RAILWAY_ENVIRONMENT") else "127.0.0.1", port=int(os.environ.get("PORT", "5000")))
